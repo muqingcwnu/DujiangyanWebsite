@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { HeritageCopy, Locale } from '../../copy'
 import { DujiangyanSchematic } from '../hydraulics/DujiangyanSchematic'
+import { PortalSectionTitle } from '../portal/PortalSectionTitle'
 
 type Props = { t: HeritageCopy; locale: Locale }
 
@@ -57,16 +58,17 @@ export function MethodologySection({ t, locale }: Props) {
   }
 
   return (
-    <section id="methodology" className="scroll-mt-28 border-b border-ink/10 bg-paper py-16 md:py-24">
-      <div className="mx-auto max-w-7xl px-5 md:px-10">
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-vermilion md:text-sm">{t.nav.methodology}</p>
-          <h2 className="mt-3 text-3xl font-semibold text-ink md:text-5xl">{t.methodologyTitle}</h2>
-          <p className="mt-4 text-base leading-relaxed text-ink-soft md:text-lg">{t.methodologyBody}</p>
-        </div>
+    <section id="methodology" className="portal-section pad1 scroll-mt-28">
+      <div className="wp">
+        <PortalSectionTitle
+          label={t.nav.methodology}
+          title={t.methodologyTitle}
+          subtitle={locale === 'cn' ? 'Method' : 'METHOD'}
+        />
+        <p className="mb-10 max-w-3xl text-base leading-relaxed text-ink-soft md:text-lg">{t.methodologyBody}</p>
       </div>
 
-      <div className="mx-auto mt-12 grid max-w-7xl items-start gap-14 px-5 md:px-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16 xl:gap-20">
+      <div className="wp grid items-start gap-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16 xl:gap-20">
         <aside className="lg:sticky lg:top-28">
           <div className="space-y-4">
             <DujiangyanSchematic locale={locale} phase={phase} hint={steps[phase]?.diagramHint} />

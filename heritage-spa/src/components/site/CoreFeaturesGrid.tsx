@@ -1,49 +1,59 @@
 import { motion } from 'framer-motion'
 import type { FeatureCard, HeritageCopy } from '../../copy'
+import { PortalSectionTitle } from '../portal/PortalSectionTitle'
+import { PortalStagger, PortalStaggerItem } from '../portal/PortalReveal'
 
 function FeatureCardView({ card, index }: { card: FeatureCard; index: number }) {
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.45, delay: Math.min(index * 0.04, 0.2) }}
-      className="relative overflow-hidden rounded-2xl border border-ink/10 bg-paper/70 shadow-[0_18px_50px_-28px_rgba(26,26,26,0.2)] ring-1 ring-black/5"
-    >
-      <div className="relative h-36 w-full overflow-hidden sm:h-40 md:h-44">
-        <img
-          src={card.image}
-          alt={card.alt}
-          className="h-full w-full object-cover object-center"
-          loading="lazy"
-          decoding="async"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-paper via-transparent to-transparent opacity-80" />
-      </div>
-      <div className="relative space-y-2 p-4 md:p-5">
-        <h3 className="text-base font-semibold text-ink md:text-lg">{card.title}</h3>
-        <p className="text-xs leading-relaxed text-ink-soft md:text-sm">{card.body}</p>
-      </div>
-    </motion.article>
+    <PortalStaggerItem>
+      <motion.article
+        className="portal-card portal-card-media group h-full"
+        whileHover={{ y: -6 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+      >
+        <div className="portal-card-media-wrap">
+          <img
+            src={card.image}
+            alt={card.alt}
+            className="portal-card-media-img"
+            loading="lazy"
+            decoding="async"
+          />
+          <div className="portal-card-media-shade" />
+          <span className="portal-card-media-badge">{String(index + 1).padStart(2, '0')}</span>
+        </div>
+        <div className="space-y-2 p-4 md:p-5">
+          <h3 className="text-base font-semibold text-[var(--color-portal-burgundy-dark)] md:text-lg">
+            {card.title}
+          </h3>
+          <p className="text-xs leading-relaxed text-ink-soft md:text-sm">{card.body}</p>
+        </div>
+      </motion.article>
+    </PortalStaggerItem>
   )
 }
 
-type Props = { t: HeritageCopy }
+type Props = { t: HeritageCopy; locale: 'en' | 'cn' }
 
-export function CoreFeaturesGrid({ t }: Props) {
+export function CoreFeaturesGrid({ t, locale }: Props) {
   return (
-    <section id="features" className="scroll-mt-28 border-b border-ink/10 py-16 md:py-24">
-      <div className="mx-auto max-w-7xl px-5 md:px-10">
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-vermilion md:text-sm">{t.nav.features}</p>
-          <h2 className="mt-3 text-3xl font-semibold text-ink md:text-5xl">{t.featuresTitle}</h2>
-          <p className="mt-4 text-base leading-relaxed text-ink-soft md:text-lg">{t.featuresSubtitle}</p>
-        </div>
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+    <section id="features" className="portal-section portal-section-alt pad1 scroll-mt-28">
+      <div className="wp">
+        <PortalSectionTitle
+          label={locale === 'cn' ? '特色' : 'Highlights'}
+          title={t.featuresTitle}
+          subtitle={locale === 'cn' ? 'Features' : 'FEATURES'}
+          moreHref="#gallery"
+          moreLabel={locale === 'cn' ? '更多' : 'More'}
+        />
+        <p className="-mt-2 mb-10 max-w-3xl text-base leading-relaxed text-ink-soft md:text-lg">
+          {t.featuresSubtitle}
+        </p>
+        <PortalStagger className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {t.features.map((card, i) => (
             <FeatureCardView key={card.id} card={card} index={i} />
           ))}
-        </div>
+        </PortalStagger>
       </div>
     </section>
   )

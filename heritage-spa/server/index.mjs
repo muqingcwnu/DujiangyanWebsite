@@ -16,9 +16,19 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true })
 })
 
-app.get('/api/config', (_req, res) => {
+app.get('/api/config', async (_req, res) => {
   const v = process.env.DEEPSEEK_API_KEY
-  res.json({ hasApiKey: Boolean(v && String(v).trim().length > 0) })
+  const hasApiKey = Boolean(v && String(v).trim().length > 0)
+  let deepseekReachable = false
+  if (hasApiKey) {
+    try {
+      const probe = await fetch('https://api.deepseek.com', { method: 'HEAD', signal: AbortSignal.timeout(8000) })
+      deepseekReachable = probe.status < 500
+    } catch {
+      deepseekReachable = false
+    }
+  }
+  res.json({ hasApiKey, deepseekReachable })
 })
 
 function mustGetEnv(name) {
@@ -62,6 +72,7 @@ app.post('/api/chat', async (req, res) => {
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(45000),
     })
 
     if (!r.ok) {
@@ -74,7 +85,15 @@ app.post('/api/chat', async (req, res) => {
     const content = data?.choices?.[0]?.message?.content ?? ''
     res.json({ content })
   } catch (e) {
-    res.status(500).json({ error: e instanceof Error ? e.message : 'Server error' })
+    const msg = e instanceof Error ? e.message : 'Server error'
+    const cause = e instanceof Error && e.cause instanceof Error ? String(e.cause.message) : ''
+    const friendly =
+      msg === 'fetch failed' || cause.includes('ENOTFOUND') || cause.includes('ECONNREFUSED')
+        ? 'Cannot reach DeepSeek API. Check internet/firewall/VPN, confirm .env has DEEPSEEK_API_KEY, and run npm run dev (not vite alone).'
+        : msg.includes('Timeout') || msg.includes('timeout')
+          ? 'DeepSeek API timed out. Try again in a moment.'
+          : msg
+    res.status(500).json({ error: friendly, detail: cause || undefined })
   }
 })
 

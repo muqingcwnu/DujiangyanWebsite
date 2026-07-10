@@ -1,9 +1,22 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { HeritageCopy } from '../../copy'
 
-const NAV_KEYS = ['home', 'intro', 'features', 'timeline', 'today', 'gallery', 'unesco', 'water', 'methodology', 'dujiangyan', 'map'] as const
+const PRIMARY_NAV = ['intro', 'features', 'timeline', 'gallery', 'unesco', 'water', 'map'] as const
+const ALL_NAV = [
+  'home',
+  'intro',
+  'features',
+  'timeline',
+  'today',
+  'gallery',
+  'unesco',
+  'water',
+  'methodology',
+  'dujiangyan',
+  'map',
+] as const
 
 type Props = {
   t: HeritageCopy
@@ -11,59 +24,90 @@ type Props = {
   langLabel: string
 }
 
+const itemVariants = {
+  hidden: { opacity: 0, x: -12 },
+  show: { opacity: 1, x: 0 },
+}
+
 export function SiteNavbar({ t, langHref, langLabel }: Props) {
   const [open, setOpen] = useState(false)
-
+  const [scrolled, setScrolled] = useState(false)
   const close = () => setOpen(false)
 
-  const linkClass =
-    'rounded-full px-3 py-1.5 text-sm text-ink/85 transition hover:bg-ink/5 hover:text-ink md:text-[0.95rem]'
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-ink/10 bg-paper/80 shadow-sm backdrop-blur-lg">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 md:px-8">
-        <a
-          href="#home"
-          className="shrink-0 font-semibold tracking-tight text-ink md:text-lg"
-          onClick={close}
-        >
-          {t.nav.brand}
-        </a>
+    <header className={`portal-header ${scrolled ? 'is-scrolled' : ''}`}>
+      <div className="portal-htop">
+        <div className="wp flexjs">
+          <ul className="portal-st1">
+            <li>
+              <a href="#intro">{t.nav.intro}</a>
+            </li>
+            <li aria-hidden>｜</li>
+            <li>
+              <a href="#timeline">{t.nav.timeline}</a>
+            </li>
+            <li aria-hidden>｜</li>
+            <li>
+              <a href="#gallery">{t.nav.gallery}</a>
+            </li>
+            <li aria-hidden>｜</li>
+            <li>
+              <a href="#map">{t.nav.map}</a>
+            </li>
+          </ul>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
-          {NAV_KEYS.map((key) => (
-            <a key={key} className={linkClass} href={`#${key}`}>
-              {t.nav[key]}
-            </a>
-          ))}
-        </nav>
+          <ul className="portal-st2">
+            <li>
+              <Link to="/admin/login">{langLabel === '中文' ? 'Admin' : '管理后台'}</Link>
+            </li>
+            <li aria-hidden>｜</li>
+            <li>
+              <a href="#features">{t.nav.features}</a>
+            </li>
+            <li aria-hidden>｜</li>
+            <li>
+              <a href="#unesco">{t.nav.unesco}</a>
+            </li>
+            <li aria-hidden>｜</li>
+            <li>
+              <Link to={langHref}>{langLabel}</Link>
+            </li>
+          </ul>
+        </div>
+      </div>
 
-        <div className="flex items-center gap-2">
-          <Link
-            to={langHref}
-            className="rounded-full border border-ink/12 bg-paper/90 px-3 py-1.5 text-sm text-ink shadow-sm transition hover:border-vermilion/45 hover:text-vermilion md:px-4"
-          >
-            {langLabel}
-          </Link>
+      <div className="portal-hbot">
+        <div className="wp flexjs">
+          <a href="#home" className="portal-logo" onClick={close}>
+            <span className="portal-logo-main">{t.nav.brand}</span>
+            <span className="portal-logo-sub">Heritage Portal</span>
+          </a>
+
+          <nav className="portal-topnav hidden lg:flex" aria-label="Primary">
+            <ul>
+              {PRIMARY_NAV.map((key) => (
+                <li key={key}>
+                  <a href={`#${key}`}>{t.nav[key]}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/12 bg-paper/90 text-ink md:hidden"
+            className="portal-menu-btn lg:hidden"
             aria-expanded={open}
-            aria-controls="mobile-nav"
+            aria-controls="portal-mobile-nav"
             onClick={() => setOpen((v) => !v)}
           >
-            <span className="sr-only">Menu</span>
-            <span className="relative block h-3.5 w-4">
-              <span
-                className={`absolute left-0 top-0 h-0.5 w-4 rounded-full bg-ink transition ${open ? 'translate-y-[7px] rotate-45' : ''}`}
-              />
-              <span
-                className={`absolute left-0 top-[6px] h-0.5 w-4 rounded-full bg-ink transition ${open ? 'opacity-0' : ''}`}
-              />
-              <span
-                className={`absolute left-0 top-[12px] h-0.5 w-4 rounded-full bg-ink transition ${open ? '-translate-y-[5px] -rotate-45' : ''}`}
-              />
-            </span>
+            {open ? (langLabel === '中文' ? 'Close' : '关闭') : langLabel === '中文' ? 'Menu' : '网站导航'}
           </button>
         </div>
       </div>
@@ -71,26 +115,44 @@ export function SiteNavbar({ t, langHref, langLabel }: Props) {
       <AnimatePresence>
         {open ? (
           <motion.nav
-            id="mobile-nav"
+            id="portal-mobile-nav"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="border-t border-ink/10 bg-paper/95 md:hidden"
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="portal-mobile-nav lg:hidden"
             aria-label="Mobile primary"
           >
-            <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3">
-              {NAV_KEYS.map((key) => (
-                <a
+            <motion.div
+              className="wp"
+              initial="hidden"
+              animate="show"
+              variants={{
+                hidden: {},
+                show: { transition: { staggerChildren: 0.04, delayChildren: 0.06 } },
+              }}
+            >
+              {ALL_NAV.map((key) => (
+                <motion.a
                   key={key}
-                  className="rounded-xl px-3 py-2.5 text-base text-ink/90 hover:bg-ink/5"
                   href={`#${key}`}
                   onClick={close}
+                  variants={itemVariants}
                 >
                   {t.nav[key]}
-                </a>
+                </motion.a>
               ))}
-            </div>
+              <motion.div variants={itemVariants}>
+                <Link to="/admin/login" onClick={close}>
+                  Admin
+                </Link>
+              </motion.div>
+              <motion.div variants={itemVariants}>
+                <Link to={langHref} onClick={close}>
+                  {langLabel}
+                </Link>
+              </motion.div>
+            </motion.div>
           </motion.nav>
         ) : null}
       </AnimatePresence>

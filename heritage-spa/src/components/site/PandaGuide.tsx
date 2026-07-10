@@ -5,6 +5,18 @@ import type { HeritageCopy, Locale } from '../../copy'
 type ChatMsg = { role: 'user' | 'assistant'; content: string }
 type UiMode = 'hidden' | 'chooser' | 'text' | 'voice'
 
+async function readChatError(res: Response): Promise<string> {
+  const t = await res.text().catch(() => '')
+  if (!t) return `HTTP ${res.status}`
+  try {
+    const j = JSON.parse(t) as { error?: string; detail?: string }
+    if (j.error) return j.detail ? `${j.error} (${j.detail})` : j.error
+  } catch {
+    /* plain text */
+  }
+  return t
+}
+
 function getReduceMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
@@ -529,10 +541,7 @@ export function PandaGuide({ t, locale }: { t: HeritageCopy; locale: Locale }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: next, locale, context }),
       })
-      if (!r.ok) {
-        const t = await r.text().catch(() => '')
-        throw new Error(t || `HTTP ${r.status}`)
-      }
+      if (!r.ok) throw new Error(await readChatError(r))
       const data = (await r.json()) as { content?: string }
       setMessages((m) => [...m, { role: 'assistant', content: data.content || (locale === 'cn' ? '我先想一想，再说。' : 'Let me think, then I’ll answer.') }])
     } catch (e) {
@@ -556,10 +565,7 @@ export function PandaGuide({ t, locale }: { t: HeritageCopy; locale: Locale }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: next, locale, context }),
       })
-      if (!r.ok) {
-        const t = await r.text().catch(() => '')
-        throw new Error(t || `HTTP ${r.status}`)
-      }
+      if (!r.ok) throw new Error(await readChatError(r))
       const data = (await r.json()) as { content?: string }
       setMessages((m) => [...m, { role: 'assistant', content: data.content || (locale === 'cn' ? '我先想一想，再说。' : 'Let me think, then I’ll answer.') }])
     } catch (e) {

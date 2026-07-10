@@ -1,36 +1,40 @@
 import { motion } from 'framer-motion'
 import type { HeritageCopy } from '../../copy'
+import { PortalSectionTitle } from '../portal/PortalSectionTitle'
+import { PortalStagger, PortalStaggerItem } from '../portal/PortalReveal'
 
-type Props = { t: HeritageCopy }
+type Props = { t: HeritageCopy; locale?: 'en' | 'cn' }
 
-export function TimelineAccess({ t }: Props) {
+export function TimelineAccess({ t, locale = 'en' }: Props) {
   return (
-    <div className="border-b border-ink/10 bg-paper/40">
-      <section id="timeline" className="scroll-mt-28 py-16 md:py-20">
-        <div className="mx-auto max-w-7xl px-5 md:px-10">
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-vermilion md:text-sm">{t.nav.timeline}</p>
-            <h2 className="mt-3 text-3xl font-semibold text-ink md:text-5xl">{t.timelineTitle}</h2>
-            <p className="mt-4 text-base text-ink-soft md:text-lg">{t.timelineSubtitle}</p>
-          </div>
-          <ol className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {t.milestones.map((m, i) => (
+    <section id="timeline" className="portal-section pad1 scroll-mt-28">
+      <div className="wp">
+        <PortalSectionTitle
+          label={locale === 'cn' ? '历程' : 'History'}
+          title={t.timelineTitle}
+          subtitle={locale === 'cn' ? 'Timeline' : 'TIMELINE'}
+        />
+        <p className="-mt-2 mb-10 max-w-3xl text-base text-ink-soft md:text-lg">{t.timelineSubtitle}</p>
+
+        <PortalStagger className="portal-timeline grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {t.milestones.map((m) => (
+            <PortalStaggerItem key={m.year}>
               <motion.li
-                key={m.year}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.45, delay: i * 0.05 }}
-                className="rounded-2xl border border-ink/10 bg-paper/75 p-5 shadow-sm backdrop-blur-sm"
+                className="portal-card portal-timeline-item list-none p-5 md:p-6"
+                whileHover={{ y: -6 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 22 }}
               >
-                <p className="font-mono text-sm text-water md:text-base">{m.year}</p>
-                <h3 className="mt-2 text-lg font-semibold text-ink">{m.title}</h3>
+                <div className="portal-timeline-year-wrap">
+                  <span className="portal-timeline-dot" aria-hidden />
+                  <p className="portal-timeline-year">{m.year}</p>
+                </div>
+                <h3 className="mt-3 text-lg font-semibold text-[var(--color-portal-burgundy-dark)]">{m.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft md:text-base">{m.body}</p>
               </motion.li>
-            ))}
-          </ol>
-        </div>
-      </section>
-    </div>
+            </PortalStaggerItem>
+          ))}
+        </PortalStagger>
+      </div>
+    </section>
   )
 }

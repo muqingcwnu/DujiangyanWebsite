@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect, type ReactNode } from 'react'
+import { AdminDashboardPage } from './pages/AdminDashboardPage'
+import { AdminLoginPage } from './pages/AdminLoginPage'
 import { HeritagePage } from './pages/HeritagePage'
 
 function DocumentLang({ children }: { children: ReactNode }) {
@@ -22,6 +24,8 @@ export default function App() {
         <Route path="/" element={<Navigate to="/en" replace />} />
         <Route path="/en" element={<HeritagePage locale="en" />} />
         <Route path="/cn" element={<HeritagePage locale="cn" />} />
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
         <Route path="*" element={<Navigate to="/en" replace />} />
       </Routes>
     </DocumentLang>

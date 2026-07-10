@@ -1,10 +1,8 @@
 import { useEffect } from 'react'
 import type { Locale } from '../copy'
 import { COPY } from '../copy'
-import { HydraulicBackdrop } from '../components/hydraulics/HydraulicBackdrop'
 import { CoreFeaturesGrid } from '../components/site/CoreFeaturesGrid'
 import { DujiangyanArchitectureGallery } from '../components/site/DujiangyanArchitectureGallery'
-import { FancyFooter } from '../components/site/FancyFooter'
 import { FullBleedImageSection } from '../components/site/FullBleedImageSection'
 import { GallerySection } from '../components/site/GallerySection'
 import { HeroSection } from '../components/site/HeroSection'
@@ -17,6 +15,11 @@ import { TimelineAccess } from '../components/site/TimelineAccess'
 import { TodayBridgeSection } from '../components/site/TodayBridgeSection'
 import { UnescoSection } from '../components/site/UnescoSection'
 import { WaterTechGallerySection } from '../components/site/WaterTechGallerySection'
+import { PortalBanner } from '../components/portal/PortalBanner'
+import { PortalFooter } from '../components/portal/PortalFooter'
+import { PortalQuickAccess } from '../components/portal/PortalQuickAccess'
+import { PortalStatsStrip } from '../components/portal/PortalStatsStrip'
+import { PortalTabbedUpdates } from '../components/portal/PortalTabbedUpdates'
 
 type Props = { locale: Locale }
 
@@ -35,17 +38,20 @@ export function HeritagePage({ locale }: Props) {
   }, [locale])
 
   return (
-    <div className={`heritage-paper relative min-h-screen bg-paper text-ink ${font}`}>
-      <HydraulicBackdrop />
+    <div className={`portal-site heritage-paper relative min-h-screen text-ink ${font}`} data-theme="heritage">
       <SiteNavbar t={t} langHref={t.navOtherHref} langLabel={t.navOther} />
-      <HeroSection t={t} />
-      <div className="relative z-10 bg-paper">
-        <IntroSection t={t} />
-        <CoreFeaturesGrid t={t} />
-        <TimelineAccess t={t} />
-        <TodayBridgeSection t={t} />
-        <GallerySection t={t} />
-        <UnescoSection t={t} />
+      <PortalBanner t={t} />
+      <main className="relative z-10">
+        <PortalStatsStrip locale={locale} />
+        <IntroSection t={t} locale={locale} />
+        <PortalTabbedUpdates locale={locale} />
+        <PortalQuickAccess t={t} locale={locale} />
+        <CoreFeaturesGrid t={t} locale={locale} />
+        <HeroSection t={t} />
+        <TimelineAccess t={t} locale={locale} />
+        <TodayBridgeSection t={t} locale={locale} />
+        <GallerySection t={t} locale={locale} />
+        <UnescoSection t={t} locale={locale} />
         <FullBleedImageSection
           id="water"
           kicker={t.nav.water}
@@ -53,14 +59,15 @@ export function HeritagePage({ locale }: Props) {
           body={t.waterBody}
           src={t.waterImage}
           alt={t.waterAlt}
+          locale={locale}
         />
-        <WaterTechGallerySection t={t} />
+        <WaterTechGallerySection t={t} locale={locale} />
         <MethodologySection t={t} locale={locale} />
-        <DujiangyanArchitectureGallery t={t} />
-        <MapSection t={t} />
-      </div>
+        <DujiangyanArchitectureGallery t={t} locale={locale} />
+        <MapSection t={t} locale={locale} />
+      </main>
 
-      <FancyFooter t={t} />
+      <PortalFooter t={t} langHref={t.navOtherHref} langLabel={t.navOther} />
       <PandaGuide t={t} locale={locale} />
     </div>
   )

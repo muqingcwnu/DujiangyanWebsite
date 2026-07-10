@@ -219,7 +219,7 @@ export function HeroAnatomyExplorer({ t }: Props) {
   return (
     <div
       ref={rootRef}
-      className="relative min-h-[100svh] w-full overflow-hidden rounded-none border-0 bg-black/5 pt-[4.75rem] shadow-none ring-0 md:pt-[5.25rem]"
+      className="relative mx-auto min-h-[72vh] w-full max-w-7xl overflow-hidden rounded-2xl border border-[rgba(143,29,29,0.1)] bg-black/5 shadow-[0_1rem_2.5rem_-1rem_rgba(107,18,18,0.2)] ring-0 md:min-h-[78vh]"
     >
       <img
         src="/images/bridge/anatomy.jpeg"
